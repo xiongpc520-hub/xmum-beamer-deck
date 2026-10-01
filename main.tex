@@ -1,0 +1,146 @@
+% !TeX program = xelatex
+\documentclass[aspectratio=169,11pt]{ctexbeamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{xmum_beamer}
+\usepackage{booktabs}
+\usepackage{listings}
+
+% --- Code Highlighting Configuration ---
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!80!black}\bfseries,
+    commentstyle=\color{green!50!black}\itshape,
+    stringstyle=\color{red!70!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    backgroundcolor=\color{gray!5},
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{gray!30},
+    tabsize=4,
+    showspaces=false,
+    showstringspaces=false,
+    breaklines=true
+}
+
+% --- Presentation Metadata ---
+\title[XMUM Beamer Deck]{High-Performance Academic Presentation Suite}
+\subtitle{Official Deep Blue Theme for Xiamen University Malaysia}
+\author[P. Xiong]{Peicheng Xiong (熊培诚)}
+\institute[XMUM]{School of Computing and Data Science\\Xiamen University Malaysia}
+\date{\today}
+
+\begin{document}
+
+% --- Theme Setup ---
+\XMUMSetLogoPath{logo}
+\XMUMSetBackgroundImage{xmum_building_blue.png}
+\XMUMSetBackgroundOpacity{0.10}
+\XMUMSetLanguageEnglish
+
+% --- Slide 1: Title ---
+\XMUMTitleFrame
+
+% --- Slide 2: Outline ---
+\begin{frame}{Outline}
+    \tableofcontents[hideallsubsections]
+\end{frame}
+
+% ==========================================
+\section{Background \& Motivation}
+% ==========================================
+
+\begin{frame}{Background \& Problem Formulation}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Core Challenges in Scale}
+            \begin{itemize}
+                \item High dimensional parameter explosion in streaming data.
+                \item Sub-second latency requirements in mission-critical applications.
+                \item Memory bottlenecks in conventional loop-driven processing.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Project Objective}
+                Develop an end-to-end vectorized architecture achieving optimal cache locality.
+            \end{block}
+            \begin{alertblock}{Key Target}
+                Attain $5\times$ throughput speedup while keeping convergence stable.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+\section{Methodology \& Architecture}
+% ==========================================
+
+\begin{frame}[fragile]{Vectorized Formulation \& Implementation}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+def vectorized_descent(X, y, W, lr=0.01):
+    """Memory-aligned gradient update"""
+    residual = np.dot(X, W) - y
+    grad = np.dot(X.T, residual) / len(X)
+    return W - lr * grad
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \textbf{Analytical Loss Objective:}
+            \[
+                \mathcal{L}(\mathbf{W}) = \frac{1}{2N} \|\mathbf{X}\mathbf{W} - \mathbf{y}\|_2^2 + \lambda \|\mathbf{W}\|_2^2
+            \]
+            \begin{itemize}
+                \item Eliminates explicit Python interpreter overhead.
+                \item Leverages SIMD instruction-level parallelism.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+\section{Experimental Evaluation}
+% ==========================================
+
+\begin{frame}[nobg]{Benchmark Performance Comparison}
+    \begin{table}
+        \centering
+        \begin{tabular}{lccc}
+            \toprule
+            \textbf{Implementation} & \textbf{Top-1 Accuracy (\%)} & \textbf{Latency (ms)} & \textbf{Memory (MB)} \\
+            \midrule
+            Baseline (Iterative)    & 88.42                        & 142.5                 & 420                  \\
+            Optimized (Vectorized)  & \textbf{95.60}               & \textbf{24.8}         & \textbf{165}         \\
+            State-of-the-Art (SOTA) & 94.15                        & 45.2                  & 210                  \\
+            \bottomrule
+        \end{tabular}
+        \caption{Validation results across standard benchmark partitions.}
+    \end{table}
+\end{frame}
+
+% ==========================================
+\section{Conclusion \& Outlook}
+% ==========================================
+
+\begin{frame}[nobg]{Summary \& Future Directions}
+    \begin{itemize}
+        \item Verified end-to-end computational throughput across test partitions.
+        \item Maintained numerical stability across all matrix decompositions.
+        \item Ongoing exploration: Integration into distributed streaming clusters.
+    \end{itemize}
+    
+    \vspace{1.5em}
+    \begin{center}
+        \Huge \textbf{\color{blue!70!black}Thank You!} \\
+        \vspace{0.5em}
+        \large \textit{Q \& A / Questions are Welcome}
+    \end{center}
+\end{frame}
+
+\end{document}
